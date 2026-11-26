@@ -12,6 +12,8 @@
   bordersPath = "${profilePath}:${basePath}";
 in {
   nix.enable = true;
+  # pkgs.nix (default) still lags at 2.34.x; track the newest release line
+  nix.package = pkgs.nixVersions.latest;
   nix.settings = {
     experimental-features = ["nix-command" "flakes"];
     trusted-users = ["root" username];

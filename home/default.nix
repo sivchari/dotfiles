@@ -44,11 +44,6 @@
     "lazygit/config.yml".source = ../configs/lazygit/config.yml;
     # Read by the Rex server; apply edits with `rex config reload` (or cmd+j then shift+r).
     "rex/init.lua".source = ../configs/rex/init.lua;
-    # Register this directory once in Raycast: Settings -> Extensions -> Script Commands
-    "raycast/scripts" = {
-      source = ../configs/raycast/scripts;
-      recursive = true;
-    };
     "sheldon/plugins.toml".source = ../configs/sheldon/plugins.toml;
     "sheldon/zsh/sync.zsh".source = ../configs/sheldon/zsh/sync.zsh;
     "git/ignore".source = ../configs/git/ignore;

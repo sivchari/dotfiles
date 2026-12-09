@@ -11,7 +11,8 @@ mechanism it supports.
    re-running it is idempotent
 3. **.rayconfig (`make raycast-backup`)**: extensions, aliases/hotkeys, and
    extension preferences can only travel via export/import. Export with an
-   empty passphrase and clipboard history excluded
+   empty passphrase; the file is an encrypted container regardless, and the
+   import prompt accepts the empty passphrase
 
 Still manual (once per new machine): first login, assigning Cmd+Space as the
 hotkey, granting Accessibility permission, and importing the .rayconfig.

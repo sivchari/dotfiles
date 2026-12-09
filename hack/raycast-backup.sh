@@ -6,10 +6,10 @@
 #      and exit; export manually, then run this script again.
 #   2. A fresh export exists in ~/Downloads -> copy it into the repo.
 #
-# Export with an empty passphrase and clipboard history excluded: the file is
-# then plain gzip JSON (diffable via `gunzip -S .rayconfig -c | jq .`) and free
-# of clipboard data. Extension preferences may contain API keys; review the
-# diff before committing.
+# Export with an empty passphrase. Since schema v3 (RAYCFG3 header) the file
+# is an encrypted container even then, so it cannot be diffed; importing it
+# just asks for the empty passphrase. Extension preferences may contain API
+# keys, which the encryption keeps out of plain sight but not out of the repo.
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
@@ -26,7 +26,7 @@ done
 
 if [ -z "${latest}" ] || { [ -e "${DEST}" ] && [ "${DEST}" -nt "${latest}" ]; }; then
   echo "No new export found in ~/Downloads. Opening Raycast's export command..."
-  echo "Export with an EMPTY passphrase and WITHOUT clipboard history, then re-run this script."
+  echo "Export with an EMPTY passphrase, then re-run this script."
   open "${EXPORT_DEEPLINK}"
   exit 0
 fi
@@ -34,4 +34,3 @@ fi
 cp "${latest}" "${DEST}"
 echo "Saved ${latest}"
 echo "  -> ${DEST}"
-echo "Review the diff before committing: gunzip -S .rayconfig -c '${DEST}' | jq ."

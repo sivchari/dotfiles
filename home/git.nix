@@ -1,4 +1,13 @@
-{...}: {
+{pkgs, ...}: let
+  # Hand git the gh login on demand instead of writing a token into the
+  # config. LayerXcom repos are fetched over HTTPS with this.
+  ghCredential = {
+    helper = [
+      ""
+      "!${pkgs.gh}/bin/gh auth git-credential"
+    ];
+  };
+in {
   programs.git = {
     enable = true;
 
@@ -9,7 +18,15 @@
     };
 
     settings = {
-      url."git@github.com:".insteadOf = "https://github.com/";
+      url = {
+        "git@github.com:".insteadOf = "https://github.com/";
+        "https://github.com/LayerXcom/".insteadOf = "ssh://git@github.com/LayerXcom/";
+      };
+      credential = {
+        "https://github.com" = ghCredential;
+        "https://gist.github.com" = ghCredential;
+      };
+      http.cookiefile = "~/.gitcookies";
       user = {
         name = "sivchari";
         email = "takuma.shibuya@sivchari.dev";

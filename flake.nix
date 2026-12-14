@@ -23,6 +23,11 @@
       url = "github:ryoppippi/nix-claude-code";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    codex-cli-nix = {
+      url = "github:sadjow/codex-cli-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {
@@ -32,6 +37,7 @@
     home-manager,
     neovim-nightly-overlay,
     nix-claude-code,
+    codex-cli-nix,
     ...
   }: let
     system = "aarch64-darwin";
@@ -46,6 +52,7 @@
       overlays = [
         neovim-nightly-overlay.overlays.default
         nix-claude-code.overlays.default
+        codex-cli-nix.overlays.default
         (final: _: {btmon = final.callPackage ./packages/btmon {};})
         # eMudhra CA compromise (2026-10): nixpkgs still ships nodejs 24.21.0,
         # whose bundled root store trusts the compromised intermediates. Ship

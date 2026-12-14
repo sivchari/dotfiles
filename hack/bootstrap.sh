@@ -28,17 +28,27 @@ DOTFILES_LOCAL_NIX="${LOCAL_NIX_PATH}" sudo --preserve-env=DOTFILES_LOCAL_NIX ni
   --extra-experimental-features flakes \
   run nix-darwin -- switch --impure --flake "${REPO_DIR}#${HOSTNAME_VALUE}"
 
-# Register SSH key with GitHub
-SSH_PUB_KEY=""
-for candidate in ~/.ssh/id_ed25519.pub ~/.ssh/id_rsa.pub; do
-  if [ -f "$candidate" ]; then
-    SSH_PUB_KEY="$candidate"
-    break
-  fi
-done
+# SSH key for GitHub: home/ssh.nix authenticates and home/git.nix signs
+# commits with ~/.ssh/id_rsa, so create that key if it is missing.
+SSH_KEY="${HOME}/.ssh/id_rsa"
+SSH_PUB_KEY="${SSH_KEY}.pub"
 
-if command -v gh &>/dev/null && [ -n "$SSH_PUB_KEY" ]; then
-  PUBLIC_KEY="$(<"$SSH_PUB_KEY")"
+if [ ! -f "$SSH_KEY" ]; then
+  mkdir -p "${HOME}/.ssh"
+  chmod 700 "${HOME}/.ssh"
+  ssh-keygen -t rsa -b 4096 -f "$SSH_KEY" -C "${USERNAME}@${HOSTNAME_VALUE}"
+fi
+
+if [ ! -f "$SSH_PUB_KEY" ]; then
+  ssh-keygen -y -f "$SSH_KEY" >"$SSH_PUB_KEY"
+fi
+
+# Register the key with GitHub for both authentication and commit signing.
+if ! command -v gh &>/dev/null; then
+  echo "gh not found; open a new shell and run 'make bootstrap' again to register ${SSH_PUB_KEY} on GitHub" >&2
+else
+  # Compare "<type> <key>" only: GitHub returns keys without the comment.
+  PUBLIC_KEY="$(awk '{print $1, $2}' "$SSH_PUB_KEY")"
 
   has_github_ssh_key() {
     local key_type="$1"
@@ -61,6 +71,11 @@ if command -v gh &>/dev/null && [ -n "$SSH_PUB_KEY" ]; then
 
   if ! gh auth status -h github.com &>/dev/null; then
     gh auth login -p ssh
+  fi
+
+  # A login made earlier may lack the scopes for adding keys.
+  scopes="$(gh api -i /user 2>/dev/null | awk 'tolower($1) == "x-oauth-scopes:" {print}')"
+  if [[ "$scopes" != *"admin:public_key"* || "$scopes" != *"admin:ssh_signing_key"* ]]; then
     gh auth refresh -h github.com -s admin:ssh_signing_key,admin:public_key
   fi
 

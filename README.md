@@ -5,18 +5,13 @@ My personal dotfiles managed with [Nix](https://nixos.org/) (nix-darwin + home-m
 ## Quick Start
 
 ```bash
-# 1. One-shot setup: bootstrap -> setup -> raycast snippets import
+# One-shot setup: bootstrap -> setup -> raycast snippets import
 make init
-
-# 2. Set up SSH key for GitHub
-gh auth login -p ssh
-gh ssh-key add ~/.ssh/id_rsa.pub --title "$(scutil --get LocalHostName)" --type signing
-gh ssh-key add ~/.ssh/id_rsa.pub --title "$(scutil --get LocalHostName)" --type authentication
 ```
 
 Run `make` alone to list all targets.
 
-`bootstrap.sh` installs Nix if needed, generates `local.nix` from the current macOS user and `LocalHostName`, and applies the matching flake output. It writes that file to `~/.config/dotfiles/local.nix` so it does not need to be tracked by Git. The bootstrap run enables flakes via `--extra-experimental-features` and passes `DOTFILES_LOCAL_NIX` with `--impure`, so it does not depend on `configs/nix/nix.conf` taking effect immediately. If `gh` and `~/.ssh/id_rsa.pub` are present, it adds the SSH key to GitHub only when that key is not already registered.
+`bootstrap.sh` installs Nix if needed, generates `local.nix` from the current macOS user and `LocalHostName`, and applies the matching flake output. It writes that file to `~/.config/dotfiles/local.nix` so it does not need to be tracked by Git. The bootstrap run enables flakes via `--extra-experimental-features` and passes `DOTFILES_LOCAL_NIX` with `--impure`, so it does not depend on `configs/nix/nix.conf` taking effect immediately. It then creates `~/.ssh/id_rsa` if missing (the key `home/ssh.nix` authenticates with and `home/git.nix` signs commits with), adds the `gh` scopes for managing keys if the login lacks them, and registers the key on GitHub for both authentication and signing unless it is already registered. If the key is lost, run `make bootstrap` again.
 
 ```nix
 {

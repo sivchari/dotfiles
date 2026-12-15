@@ -1,46 +1,26 @@
 local M = {}
 
 M.setup = function()
-	local lspkind = require("lspkind")
-	local cmp = require("cmp")
-	cmp.setup({
-		snippet = {
-			expand = function(args)
-				vim.fn["vsnip#anonymous"](args.body)
-			end,
+	require("blink.cmp").setup({
+		-- Same keys as the former nvim-cmp setup. <Tab> is left to copilot.lua.
+		keymap = {
+			preset = "none",
+			["<C-a>"] = { "select_prev", "fallback" },
+			["<C-s>"] = { "select_next", "fallback" },
+			["<C-p>"] = { "select_prev", "fallback" },
+			["<C-n>"] = { "select_next", "fallback" },
+			["<C-q>"] = { "show", "fallback" },
+			["<C-w>"] = { "hide", "fallback" },
+			["<C-e>"] = { "hide", "fallback" },
+			["<C-d>"] = { "select_and_accept", "fallback" },
+			["<C-y>"] = { "select_and_accept", "fallback" },
 		},
 		sources = {
-			{ name = "nvim_lsp" },
-			{ name = "vsnip" },
-			{ name = "buffer" },
-			{ name = "path" },
+			default = { "lsp", "snippets", "buffer", "path" },
 		},
-		mapping = cmp.mapping.preset.insert({
-			["<c-a>"] = cmp.mapping.select_prev_item(),
-			["<c-s>"] = cmp.mapping.select_next_item(),
-			["<c-q>"] = cmp.mapping.complete(),
-			["<c-w>"] = cmp.mapping.abort(),
-			["<c-d>"] = cmp.mapping.confirm({ select = true }),
-		}),
-		formatting = {
-			format = lspkind.cmp_format({
-				mode = "symbol",
-				maxwidth = 50,
-				ellipsis_char = "...",
-			}),
-		},
-	})
-	cmp.setup.cmdline("/", {
-		mapping = cmp.mapping.preset.cmdline(),
-		sources = {
-			{ name = "buffer" },
-		},
-	})
-	cmp.setup.cmdline(":", {
-		mapping = cmp.mapping.preset.cmdline(),
-		sources = {
-			{ name = "path" },
-			{ name = "cmdline" },
+		cmdline = {
+			keymap = { preset = "cmdline" },
+			completion = { menu = { auto_show = true } },
 		},
 	})
 end

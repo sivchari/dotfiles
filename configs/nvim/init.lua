@@ -1,9 +1,7 @@
 vim.filetype.add({
 	extension = {
-		graphqls = "graphql",
 		tmpl = "gotmpl",
 		gotmpl = "gotmpl",
-		qnt = "quint",
 	},
 	filename = {
 		["go.mod"] = "gomod",

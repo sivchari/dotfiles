@@ -18,9 +18,15 @@ in {
     };
 
     settings = {
+      # git applies the longest matching insteadOf once, so the LayerXcom
+      # prefixes (including https itself) win over the general https -> ssh rule.
       url = {
         "git@github.com:".insteadOf = "https://github.com/";
-        "https://github.com/LayerXcom/".insteadOf = "ssh://git@github.com/LayerXcom/";
+        "https://github.com/LayerXcom/".insteadOf = [
+          "https://github.com/LayerXcom/"
+          "git@github.com:LayerXcom/"
+          "ssh://git@github.com/LayerXcom/"
+        ];
       };
       credential = {
         "https://github.com" = ghCredential;

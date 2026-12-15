@@ -9,8 +9,8 @@ let
   platform = stdenv.hostPlatform.system;
   sources = {
     "aarch64-darwin" = {
-      url = "https://github.com/k1LoW/mo/releases/download/v1.6.8/mo_v1.6.8_darwin_arm64.zip";
-      sha256 = "sha256-I0/CZUCZRKRrkOY6tIkXtHKhOQuDhkWTtYf0z2NqUjg=";
+      url = "https://github.com/k1LoW/mo/releases/download/v1.8.2/mo_v1.8.2_darwin_arm64.zip";
+      sha256 = "sha256-TCloqasC82h+qBlhCFwQbyMqLGO6UIjsgZs5VaFCTF4=";
       extract = ''tmpdir=$(mktemp -d) && unzip -o $src -d $tmpdir && find $tmpdir -type f \( -name mo \) -exec cp {} $out/bin/ \;'';
       needsUnzip = true;
     };
@@ -19,7 +19,7 @@ let
 in
 stdenv.mkDerivation rec {
   pname = "mo";
-  version = "1.6.8";
+  version = "1.8.2";
 
   src = fetchurl { inherit (platformSrc) url sha256; };
 

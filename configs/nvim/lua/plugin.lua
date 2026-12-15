@@ -26,10 +26,6 @@ return {
 		event = { "BufReadPre", "BufNewFile" },
 	},
 	{
-		"tpope/vim-commentary",
-		event = "VeryLazy",
-	},
-	{
 		"zbirenbaum/copilot.lua",
 		event = "VeryLazy",
 		config = function()
@@ -46,17 +42,10 @@ return {
 		event = "VeryLazy",
 	},
 	{
-		"hrsh7th/nvim-cmp",
+		"saghen/blink.cmp",
+		-- Release tags ship a prebuilt fuzzy matcher; main would need a Rust build.
+		version = "1.*",
 		event = { "InsertEnter", "CmdlineEnter" },
-		dependencies = {
-			{ "hrsh7th/cmp-nvim-lsp" },
-			{ "hrsh7th/cmp-buffer" },
-			{ "hrsh7th/cmp-path" },
-			{ "hrsh7th/cmp-vsnip" },
-			{ "hrsh7th/cmp-cmdline" },
-			{ "hrsh7th/vim-vsnip" },
-			{ "onsails/lspkind.nvim" },
-		},
 		config = function()
 			require("plugins.cmp").setup()
 		end,
@@ -66,10 +55,6 @@ return {
 		config = function()
 			require("plugins.lsp.config").setup()
 		end,
-		event = "VeryLazy",
-	},
-	{
-		"sebdah/vim-delve",
 		event = "VeryLazy",
 	},
 	{

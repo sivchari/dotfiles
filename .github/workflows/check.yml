@@ -1,0 +1,24 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  darwin:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: cachix/install-nix-action@v32.1.1
+      - name: Check formatting
+        run: make fmt && git diff --exit-code
+      - name: Build darwinConfigurations.mac
+        run: |
+          # The flake reads the login name from a file outside the repo.
+          printf '{ username = "%s"; }\n' "$(id -un)" > "$RUNNER_TEMP/local.nix"
+          DOTFILES_LOCAL_NIX="$RUNNER_TEMP/local.nix" \
+            nix build --impure --no-link .#darwinConfigurations.mac.system

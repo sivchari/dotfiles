@@ -35,13 +35,6 @@ end, {
 	silent = true,
 })
 
--- vim-delve
-keymap.set("n", "<leader>dab", ":DlvAddBreakpoint<cr>")
-keymap.set("n", "<leader>drb", ":DlvRemoveBreakpoint<cr>")
-keymap.set("n", "<leader>dca", ":DlvClearAll<cr>")
-keymap.set("n", "<leader>dt", ":DlvTest<cr>")
-keymap.set("n", "<leader>dd", ":DlvDebug<cr>")
-
 -- nvim-lspconfig
 keymap.set("n", "gd", "<cmd>lua vim.lsp.buf.definition()<cr>")
 keymap.set("n", "gt", "<cmd>lua vim.lsp.buf.type_definition()<cr>")
@@ -49,4 +42,6 @@ keymap.set("n", "gi", "<cmd>lua vim.lsp.buf.implementation()<cr>")
 keymap.set("n", "gr", "<cmd>lua vim.lsp.buf.references()<cr>")
 keymap.set("n", "K", "<cmd>lua vim.lsp.buf.hover()<cr>")
 keymap.set("n", "<leader>rn", "<cmd>lua vim.lsp.buf.rename()<cr>")
-keymap.set("n", "<leader><space>", "<cmd>lua vim.diagnostic.goto_next()<cr>")
+keymap.set("n", "<leader><space>", function()
+	vim.diagnostic.jump({ count = 1, float = true })
+end)

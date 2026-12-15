@@ -2,7 +2,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help init bootstrap setup rebuild restore raycast-import raycast-backup
+.PHONY: help init bootstrap setup rebuild update fmt restore raycast-import raycast-backup
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
@@ -18,6 +18,12 @@ setup: ## Clone agent-kit and build Go from source
 
 rebuild: ## Apply configuration changes (darwin-rebuild switch)
 	./hack/rebuild.sh
+
+update: ## Update flake inputs (nixpkgs, home-manager, ...) in flake.lock
+	nix flake update
+
+fmt: ## Format the Nix files with alejandra (dendrite's generated files excluded)
+	nix fmt -- --exclude ./packages/default.nix --exclude ./packages/sivchari --exclude ./packages/k1LoW .
 
 restore: ## Restore ghq-managed repositories
 	./hack/ghq_restore.sh

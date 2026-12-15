@@ -11,26 +11,13 @@ make init
 
 Run `make` alone to list all targets.
 
-`bootstrap.sh` installs Nix if needed, generates `local.nix` from the current macOS user and `LocalHostName`, and applies the matching flake output. It writes that file to `~/.config/dotfiles/local.nix` so it does not need to be tracked by Git. The bootstrap run enables flakes via `--extra-experimental-features` and passes `DOTFILES_LOCAL_NIX` with `--impure`, so it does not depend on `configs/nix/nix.conf` taking effect immediately. It then creates `~/.ssh/id_rsa` if missing (the key `home/ssh.nix` authenticates with and `home/git.nix` signs commits with), adds the `gh` scopes for managing keys if the login lacks them, and registers the key on GitHub for both authentication and signing unless it is already registered. If the key is lost, run `make bootstrap` again.
+`bootstrap.sh` installs Nix if needed, writes the current login name to `~/.config/dotfiles/local.nix`, and applies the `mac` flake output. Nothing machine-specific is committed: the login name is the only per-machine value, and the flake reads it through `DOTFILES_LOCAL_NIX`, which needs `--impure`. The bootstrap run enables flakes via `--extra-experimental-features`, so it works before the Nix settings are applied. It then creates `~/.ssh/id_rsa` if missing (the key `home/common/ssh.nix` authenticates with and `home/common/git.nix` signs commits with), adds the `gh` scopes for managing keys if the login lacks them, and registers the key on GitHub for both authentication and signing unless it is already registered. If the key is lost, run `make bootstrap` again.
 
 ```nix
+# ~/.config/dotfiles/local.nix
 {
   username = "your-user";
-  hostname = "Your-Mac";
 }
-```
-
-Pass a host explicitly if needed:
-
-```bash
-./hack/bootstrap.sh My-Mac
-```
-
-For daily rebuilds:
-
-```bash
-make rebuild
-./hack/rebuild.sh My-Mac  # with an explicit host
 ```
 
 ## Structure
@@ -38,15 +25,13 @@ make rebuild
 ```
 .
 ├── Makefile                  # Entry point for all tasks (`make` lists targets)
-├── flake.nix                 # Entry point (single local darwinConfiguration)
+├── flake.nix                 # Entry point (darwinConfigurations.mac)
 ├── flake.lock
+├── dendrite.yaml             # Release binaries for tools nixpkgs lacks (golance, mo)
 ├── hosts/darwin/             # nix-darwin system config (launchd, pam, etc.)
 ├── home/                     # home-manager modules
-│   ├── default.nix           # xdg.configFile, activation scripts
-│   ├── packages.nix          # All packages
-│   ├── shell.nix             # Zsh (sheldon integration)
-│   ├── git.nix               # Git (SSH signing)
-│   └── ssh.nix               # SSH
+│   ├── common/               # Any OS: CLI packages, zsh, git, ssh, nvim/lazygit/sheldon
+│   └── darwin/               # macOS only: desktop apps, Rex, defaults
 ├── configs/                  # Dotfiles (symlinked via home-manager)
 │   ├── nvim/                 # Neovim
 │   ├── sketchybar/           # Status bar
@@ -57,9 +42,11 @@ make rebuild
 │   ├── lazygit/              # Git TUI
 │   ├── raycast/              # Launcher (snippets, script commands)
 │   └── git/                  # Git ignore
-├── packages/btmon/           # Custom derivation
+├── packages/                 # Custom derivations (btmon, network-load) and dendrite output
 └── hack/                     # Scripts behind the Makefile targets
 ```
+
+To support another OS, add `home/<os>/` next to `home/common/` and an output for it in `flake.nix` that imports both.
 
 ## Daily Usage
 
@@ -67,9 +54,12 @@ make rebuild
 # Apply changes after editing configs
 make rebuild
 
-# Update nixpkgs
-nix flake update nixpkgs
+# Update flake inputs, then apply (bump dendrite.yaml versions by hand, then `dendrite lock && dendrite generate`)
+make update
 make rebuild
+
+# Format the Nix files
+make fmt
 
 # Raycast: push snippets.json into Raycast / save a .rayconfig backup into the repo
 make raycast-import

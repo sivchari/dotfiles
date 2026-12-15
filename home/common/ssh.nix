@@ -9,7 +9,6 @@
       };
       "*" = {
         AddKeysToAgent = "yes";
-        UseKeychain = "yes";
       };
     };
   };

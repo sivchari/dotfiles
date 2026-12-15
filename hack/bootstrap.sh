@@ -3,7 +3,8 @@ set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 USERNAME="$(id -un)"
-HOSTNAME_VALUE="${1:-$(scutil --get LocalHostName 2>/dev/null || hostname -s)}"
+# Only used to label the SSH key on GitHub; never written into the flake.
+HOSTNAME_VALUE="$(scutil --get LocalHostName 2>/dev/null || hostname -s)"
 LOCAL_NIX_DIR="${HOME}/.config/dotfiles"
 LOCAL_NIX_PATH="${LOCAL_NIX_DIR}/local.nix"
 
@@ -14,11 +15,11 @@ if ! command -v nix &>/dev/null; then
   . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
 fi
 
+# The login name is the only per-machine value; keep it out of the repo.
 mkdir -p "${LOCAL_NIX_DIR}"
 cat >"$LOCAL_NIX_PATH" <<EOF
 {
   username = "${USERNAME}";
-  hostname = "${HOSTNAME_VALUE}";
 }
 EOF
 
@@ -26,7 +27,7 @@ EOF
 DOTFILES_LOCAL_NIX="${LOCAL_NIX_PATH}" sudo --preserve-env=DOTFILES_LOCAL_NIX nix \
   --extra-experimental-features nix-command \
   --extra-experimental-features flakes \
-  run nix-darwin -- switch --impure --flake "${REPO_DIR}#${HOSTNAME_VALUE}"
+  run nix-darwin -- switch --impure --flake "${REPO_DIR}#mac"
 
 # SSH key for GitHub: home/ssh.nix authenticates and home/git.nix signs
 # commits with ~/.ssh/id_rsa, so create that key if it is missing.

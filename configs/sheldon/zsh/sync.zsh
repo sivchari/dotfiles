@@ -4,7 +4,8 @@ export PATH=$HOME/.cargo/bin:$PATH
 
 # Go/TinyGo source builds (OSS development)
 export GOBIN=$HOME/workspace/go/go/bin
-export GOROOT_BOOTSTRAP=$HOME/workspace/go/go-darwin-arm64-bootstrap
+# hack/setup.sh builds go-<goos>-<goarch>-bootstrap for the current machine.
+() { export GOROOT_BOOTSTRAP="${1:-}" } $HOME/workspace/go/go-*-bootstrap(N/)
 export TINYGO_GOCOMPATIBILITY=0
 
 export GPG_TTY=$(tty)

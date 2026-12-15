@@ -9,7 +9,8 @@ github = "romkatv/zsh-defer"
 apply = ["source"]
 
 [plugins.compinit]
-inline = 'autoload -Uz compinit && zsh-defer compinit'
+# The only compinit: home-manager and nix-darwin have theirs turned off.
+inline = 'autoload -Uz compinit bashcompinit && zsh-defer -c "compinit && bashcompinit"'
 
 [plugins.zsh-autosuggestions]
 github = "zsh-users/zsh-autosuggestions"

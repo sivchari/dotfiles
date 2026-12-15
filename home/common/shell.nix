@@ -1,26 +1,25 @@
 {pkgs, ...}: {
   programs.zsh = {
     enable = true;
-    shellAliases = {
-      npm = "sfw npm";
-      npx = "sfw npx";
-      yarn = "sfw yarn";
-      pnpm = "sfw pnpm";
-      pip = "sfw pip";
-      uv = "sfw uv";
-    };
+    # sheldon runs compinit deferred (configs/sheldon/plugins.toml); running it
+    # here as well walks $fpath twice.
+    completionInit = "";
     initContent = ''
       export PATH="''${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 
+      # plugins.toml is a symlink into the Nix store, whose files are all dated
+      # 1970, so mtime never says it changed. Key the cache on the store path.
       cache_dir=''${XDG_CACHE_HOME:-$HOME/.cache}
       sheldon_cache="$cache_dir/sheldon.zsh"
-      sheldon_toml="$HOME/.config/sheldon/plugins.toml"
-      if [[ ! -r "$sheldon_cache" || "$sheldon_toml" -nt "$sheldon_cache" ]]; then
+      sheldon_stamp="$cache_dir/sheldon.stamp"
+      sheldon_key="''${HOME}/.config/sheldon/plugins.toml"
+      sheldon_key="''${sheldon_key:A}"
+      if [[ ! -r "$sheldon_cache" || "$(<$sheldon_stamp 2>/dev/null)" != "$sheldon_key" ]]; then
         mkdir -p $cache_dir
-        sheldon source > $sheldon_cache
+        sheldon source > $sheldon_cache && print -r -- "$sheldon_key" > $sheldon_stamp
       fi
       source "$sheldon_cache"
-      unset cache_dir sheldon_cache sheldon_toml
+      unset cache_dir sheldon_cache sheldon_stamp sheldon_key
     '';
   };
 
@@ -28,9 +27,11 @@
     enable = true;
     nix-direnv.enable = true;
     package = pkgs.direnv.overrideAttrs (old: {
-      env = (old.env or {}) // {
-        CGO_ENABLED = 1;
-      };
+      env =
+        (old.env or {})
+        // {
+          CGO_ENABLED = 1;
+        };
     });
   };
 }

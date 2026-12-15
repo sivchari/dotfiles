@@ -20,6 +20,10 @@ in {
   };
 
   system.stateVersion = 6;
+
+  # compinit runs once, deferred, from sheldon (configs/sheldon/plugins.toml).
+  programs.zsh.enableCompletion = false;
+  programs.zsh.enableBashCompletion = false;
   security.pam.services.sudo_local.touchIdAuth = true;
 
   # eMudhra CA compromise (2026-10): a CA bundle cannot block individual

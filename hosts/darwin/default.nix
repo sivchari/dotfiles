@@ -18,6 +18,25 @@ in {
     experimental-features = ["nix-command" "flakes"];
     trusted-users = ["root" username];
   };
+  # Weekly, Sunday 03:00: drop generations older than 30 days and the store
+  # paths only they used, then hard-link identical files.
+  nix.gc = {
+    automatic = true;
+    interval = {
+      Weekday = 0;
+      Hour = 3;
+      Minute = 0;
+    };
+    options = "--delete-older-than 30d";
+  };
+  nix.optimise = {
+    automatic = true;
+    interval = {
+      Weekday = 0;
+      Hour = 4;
+      Minute = 0;
+    };
+  };
 
   system.stateVersion = 6;
 

@@ -20,6 +20,9 @@
       fi
       source "$sheldon_cache"
       unset cache_dir sheldon_cache sheldon_stamp sheldon_key
+
+      # Prefer the flake's golance over any copy installed in GOBIN.
+      export PATH="${pkgs.golance}/bin:$PATH"
     '';
   };
 

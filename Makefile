@@ -22,8 +22,8 @@ rebuild: ## Apply configuration changes (darwin-rebuild switch)
 update: ## Update flake inputs (nixpkgs, home-manager, ...) in flake.lock
 	nix flake update
 
-fmt: ## Format the Nix files with alejandra (dendrite's generated files excluded)
-	nix fmt -- --exclude ./packages/default.nix --exclude ./packages/sivchari --exclude ./packages/k1LoW .
+fmt: ## Format the Nix files with alejandra
+	nix fmt -- .
 
 restore: ## Restore ghq-managed repositories
 	./hack/ghq_restore.sh

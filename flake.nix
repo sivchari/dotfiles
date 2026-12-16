@@ -28,6 +28,11 @@
       url = "github:sadjow/codex-cli-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    golance = {
+      url = "github:sivchari/golance";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {
@@ -38,6 +43,7 @@
     neovim-nightly-overlay,
     nix-claude-code,
     codex-cli-nix,
+    golance,
     ...
   }: let
     # The only per-machine value is the login name, read from a file outside
@@ -54,6 +60,7 @@
       neovim-nightly-overlay.overlays.default
       nix-claude-code.overlays.default
       codex-cli-nix.overlays.default
+      (_: prev: {golance = golance.packages.${prev.stdenv.hostPlatform.system}.default;})
       (final: _: {btmon = final.callPackage ./packages/btmon {};})
       # eMudhra CA compromise (2026-10): nixpkgs still ships nodejs 24.21.0,
       # whose bundled root store trusts the compromised intermediates. Ship

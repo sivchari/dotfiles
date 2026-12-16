@@ -27,7 +27,6 @@ Run `make` alone to list all targets.
 ├── Makefile                  # Entry point for all tasks (`make` lists targets)
 ├── flake.nix                 # Entry point (darwinConfigurations.mac)
 ├── flake.lock
-├── dendrite.yaml             # Release binaries for tools nixpkgs lacks (golance, mo)
 ├── hosts/darwin/             # nix-darwin system config (launchd, pam, etc.)
 ├── home/                     # home-manager modules
 │   ├── common/               # Any OS: CLI packages, zsh, git, ssh, nvim/lazygit/sheldon
@@ -42,7 +41,7 @@ Run `make` alone to list all targets.
 │   ├── lazygit/              # Git TUI
 │   ├── raycast/              # Launcher (snippets, script commands)
 │   └── git/                  # Git ignore
-├── packages/                 # Custom derivations (btmon, network-load) and dendrite output
+├── packages/                 # Custom derivations (btmon, network-load)
 └── hack/                     # Scripts behind the Makefile targets
 ```
 
@@ -54,7 +53,7 @@ To support another OS, add `home/<os>/` next to `home/common/` and an output for
 # Apply changes after editing configs
 make rebuild
 
-# Update flake inputs, then apply (bump dendrite.yaml versions by hand, then `dendrite lock && dendrite generate`)
+# Update flake inputs, then apply
 make update
 make rebuild
 

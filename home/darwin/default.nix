@@ -18,10 +18,6 @@
       blueutil
       btmon
       (callPackage ../../packages/network-load {})
-
-      # TODO: back to nodejs in home/common once nixpkgs reaches >= 24.22.1
-      # (eMudhra CA compromise). The stopgap overlay is darwin-arm64 only.
-      nodejs-bin
     ];
   };
 

@@ -101,6 +101,100 @@ rex.action{
 }
 lead("g", "lazygit")
 
+-- Agent tasks. leader t asks for a task and an agent, then starts it in a
+-- new git worktree of the focused terminal's repo, in a tab named after the
+-- task. leader o runs gokui pr for the focused terminal's worktree in a split
+-- below, which stays open as a shell afterwards. Waiting and finished agents are already in leader a (View Activity).
+local function repo_root(dir)
+  if not dir then
+    return nil
+  end
+  local r = rex.exec({ "git", "rev-parse", "--show-toplevel" }, { cwd = dir })
+  if r and r.ok then
+    return (r.stdout:gsub("%s+$", ""))
+  end
+  return nil
+end
+
+-- A worktree and tab name from the task: ASCII words joined by "-", or a
+-- timestamp when the task has none (a task written in Japanese).
+local function task_name(task)
+  local name = task:lower():gsub("[^%w]+", "-"):gsub("^%-+", ""):sub(1, 40):gsub("%-+$", "")
+  if name == "" then
+    name = "task-" .. os.date("%m%d-%H%M%S")
+  end
+  return name
+end
+
+local agents = {
+  { id = "claude", title = "Claude Code", subtitle = "claude --worktree NAME" },
+  { id = "codex", title = "Codex", subtitle = "codex --worktree" },
+}
+
+rex.action{
+  name = "agent_task",
+  title = "Start Agent Task",
+  keywords = "claude codex worktree",
+  run = function(ctx, args)
+    local root = repo_root(focused_cwd())
+    if not root then
+      rex.log("error", "agent_task: the focused terminal is not in a git repository")
+      return
+    end
+    local task = rex.ui.input{ title = "Task", placeholder = "What should the agent do?" }
+    if not task or task == "" then
+      return
+    end
+    local agent = rex.ui.pick{ title = "Agent", items = agents }
+    if not agent then
+      return
+    end
+    local name = task_name(task)
+    local command = { "codex", "--worktree", task }
+    if agent == "claude" then
+      command = { "claude", "--worktree", name, "--name", name, task }
+    end
+    local _, err = rex.session.new_window{
+      window_label = name,
+      layout = rex.layout.block{
+        flavor = "com.superlogical.terminal.shell",
+        options = { command = command, cwd = root },
+      },
+    }
+    if err then
+      rex.log("error", "agent_task: " .. tostring(err))
+    end
+  end,
+}
+lead("t", "agent_task")
+
+rex.action{
+  name = "agent_pr",
+  title = "Open PR with gokui",
+  keywords = "gokui pull request draft",
+  run = function(ctx, args)
+    local root = repo_root(focused_cwd())
+    if not root then
+      rex.log("error", "agent_pr: the focused terminal is not in a git repository")
+      return
+    end
+    local _, err = rex.session.new_split{
+      direction = "vertical",
+      side = "after",
+      focus = true,
+      layout = rex.layout.block{
+        flavor = "com.superlogical.terminal.shell",
+        -- keep a shell open after gokui pr so its result stays readable
+        options = { command = { "zsh", "-c", "gokui pr; exec zsh -l" }, cwd = root },
+      },
+    }
+    if err then
+      rex.log("error", "agent_pr: " .. tostring(err))
+    end
+  end,
+}
+lead("o", "agent_pr")
+
 -- Reload this file
 lead("shift+r", "client.config.reload")
 

@@ -62,27 +62,6 @@
       codex-cli-nix.overlays.default
       (_: prev: {golance = golance.packages.${prev.stdenv.hostPlatform.system}.default;})
       (final: _: {btmon = final.callPackage ./packages/btmon {};})
-      # eMudhra CA compromise (2026-10): nixpkgs still ships nodejs 24.21.0,
-      # whose bundled root store trusts the compromised intermediates. Ship
-      # the official binary as a stopgap; drop nodejs-bin and switch
-      # home.packages back to nodejs once nixpkgs reaches >= 24.22.1.
-      # https://emudhra.we-have-a-problem.com/
-      (final: _: {
-        nodejs-bin = final.stdenvNoCC.mkDerivation rec {
-          pname = "nodejs-bin";
-          version = "24.22.1";
-          src = final.fetchurl {
-            url = "https://nodejs.org/dist/v${version}/node-v${version}-darwin-arm64.tar.xz";
-            sha256 = "654ba79de6155647e22321932b45f2a1ccb705976cc337c9b8e278beb085a628";
-          };
-          # keep the Apple code signature intact
-          dontFixup = true;
-          installPhase = ''
-            mkdir -p $out
-            cp -R bin include lib share $out/
-          '';
-        };
-      })
     ];
 
     mkPkgs = system:

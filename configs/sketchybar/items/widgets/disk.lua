@@ -26,7 +26,8 @@ sbar.add("bracket", "widgets.disk.bracket", { disk.name }, {
 })
 
 disk:subscribe({ "routine", "forced" }, function()
-  sbar.exec("df -H / | tail -1 | awk '{print $3\"/\"$2}'", function(result)
+  -- "/" is the read-only system volume; user data lives on the Data volume.
+  sbar.exec("df -H /System/Volumes/Data | tail -1 | awk '{print $3\"/\"$2}'", function(result)
     local usage = result:gsub("\n", "")
     if usage == "" then
       disk:set({ label = { string = "N/A" } })

@@ -2,7 +2,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help init bootstrap setup rebuild update fmt restore raycast-import raycast-backup
+.PHONY: help init bootstrap setup rebuild update fmt repos-save restore raycast-import raycast-backup
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
@@ -13,7 +13,7 @@ init: bootstrap setup raycast-import ## One-shot setup for a new machine
 bootstrap: ## Install Nix, generate local.nix, apply the flake, register SSH key
 	./hack/bootstrap.sh
 
-setup: ## Clone agent-kit and build Go from source
+setup: ## Build Go from source, install gokui and gopls-lazy
 	./hack/setup.sh
 
 rebuild: ## Apply configuration changes (darwin-rebuild switch)
@@ -25,7 +25,10 @@ update: ## Update flake inputs (nixpkgs, home-manager, ...) in flake.lock
 fmt: ## Format the Nix files with alejandra
 	nix fmt -- .
 
-restore: ## Restore ghq-managed repositories
+repos-save: ## Save the ghq repository list to ~/.config/dotfiles
+	./hack/ghq_list.sh
+
+restore: ## Clone the repositories in the saved list
 	./hack/ghq_restore.sh
 
 raycast-import: ## Import configs/raycast/snippets.json into Raycast (idempotent)

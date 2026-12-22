@@ -9,7 +9,7 @@ My personal dotfiles managed with [Nix](https://nixos.org/) (nix-darwin + home-m
 make init
 ```
 
-Run `make` alone to list all targets.
+`setup` builds Go from source, installs gokui (a private repo, fetched with the SSH key `bootstrap` registers) and gopls-lazy, and runs `gokui install` for Codex and both Claude Code profiles. Run `make` alone to list all targets.
 
 `bootstrap.sh` installs Nix if needed, writes the current login name to `~/.config/dotfiles/local.nix`, and applies the `mac` flake output. Nothing machine-specific is committed: the login name is the only per-machine value, and the flake reads it through `DOTFILES_LOCAL_NIX`, which needs `--impure`. The bootstrap run enables flakes via `--extra-experimental-features`, so it works before the Nix settings are applied. It then creates `~/.ssh/id_rsa` if missing (the key `home/common/ssh.nix` authenticates with and `home/common/git.nix` signs commits with), adds the `gh` scopes for managing keys if the login lacks them, and registers the key on GitHub for both authentication and signing unless it is already registered. If the key is lost, run `make bootstrap` again.
 
@@ -59,6 +59,12 @@ make rebuild
 
 # Format the Nix files
 make fmt
+
+# Save the ghq repository list to ~/.config/dotfiles/ghq_list.txt (kept out of
+# this public repo because it names private repositories). Copy that file to a
+# new machine and clone everything in it with restore.
+make repos-save
+make restore
 
 # Raycast: push snippets.json into Raycast / save a .rayconfig backup into the repo
 make raycast-import

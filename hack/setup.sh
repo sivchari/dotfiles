@@ -1,13 +1,6 @@
 #!/bin/bash
 set -euo pipefail
 
-AGENT_KIT_DIR="${HOME}/workspace/sivchari/agent-kit"
-
-if [ ! -d "${AGENT_KIT_DIR}" ]; then
-  mkdir -p "$(dirname "${AGENT_KIT_DIR}")"
-  git clone https://github.com/sivchari/agent-kit "${AGENT_KIT_DIR}"
-fi
-
 # Go source build
 GO_DIR="${HOME}/workspace/go/go"
 GO_PROFILE_BIN="/etc/profiles/per-user/$(id -un)/bin/go"
@@ -30,3 +23,19 @@ if [ ! -x "${GO_DIR}/bin/go" ]; then
   cd "${GO_DIR}/src"
   GOROOT_BOOTSTRAP="${GO_BOOTSTRAP_DIR}" ./make.bash
 fi
+
+# gokui sets up Claude Code and Codex; its Claude plugin starts gopls-lazy.
+# GOBIN matches configs/sheldon/zsh/sync.zsh. Tools already there are kept.
+export GOBIN="${GO_DIR}/bin"
+# gokui is private: skip the module proxy and fetch it over SSH (git.nix rewrites
+# https to ssh).
+export GOPRIVATE="github.com/sivchari/gokui"
+for tool in gokui gopls-lazy; do
+  if [ ! -x "${GOBIN}/${tool}" ]; then
+    "${GO_DIR}/bin/go" install "github.com/sivchari/${tool}/cmd/${tool}@latest"
+  fi
+done
+
+# Both Claude Code profiles; the second is the claude-personal alias.
+CLAUDE_CONFIG_DIR="${HOME}/.claude" "${GOBIN}/gokui" install
+CLAUDE_CONFIG_DIR="${HOME}/.claude-personal" "${GOBIN}/gokui" install --only claude

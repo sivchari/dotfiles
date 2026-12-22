@@ -9,7 +9,7 @@ export GOBIN=$HOME/workspace/go/go/bin
 export TINYGO_GOCOMPATIBILITY=0
 
 export GPG_TTY=$(tty)
-export EDITOR="vim"
+export EDITOR="nvim"
 
 alias k='kubectl'
 alias g='git'
@@ -53,8 +53,7 @@ function gr() {
   FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS} --reverse --height=50%"
   local root="$HOME/workspace"
   local repo="$(ghq list | fzf --preview="ls -AF --color=always ${root}/{1}")"
-  local dir="${root}/${repo}"
-  [ -n "${dir}" ] && cd "${dir}"
+  [ -n "${repo}" ] && cd "${root}/${repo}"
 }
 
 setopt PROMPT_SUBST

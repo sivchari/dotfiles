@@ -32,7 +32,9 @@ memory:subscribe({ "routine", "forced" }, function()
     pages_compressed=$(vm_stat | grep "Pages occupied by compressor" | awk '{print $5}' | tr -d '.')
 
     used_pages=$((pages_active + pages_wired + pages_compressed))
-    used_gb=$(echo "scale=1; $used_pages * 4096 / 1024 / 1024 / 1024" | bc)
+    # 16384 on Apple Silicon, 4096 on Intel
+    page_size=$(sysctl -n hw.pagesize)
+    used_gb=$(echo "scale=1; $used_pages * $page_size / 1024 / 1024 / 1024" | bc)
 
     total_gb=$(sysctl -n hw.memsize | awk '{print $1 / 1024 / 1024 / 1024}')
     total_gb_int=$(printf "%.0f" $total_gb)

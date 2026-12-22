@@ -22,11 +22,14 @@ github = "zsh-users/zsh-syntax-highlighting"
 inline = '''
 export CARAPACE_BRIDGES='zsh,fish,bash,inshellisense'
 carapace_cache="${XDG_CACHE_HOME:-$HOME/.cache}/carapace.zsh"
-if [[ ! -r "$carapace_cache" ]]; then
-  carapace _carapace > "$carapace_cache"
+# Regenerate when the carapace store path changes, i.e. after an update.
+carapace_stamp="${carapace_cache:r}.stamp"
+carapace_key="${commands[carapace]:A}"
+if [[ ! -r "$carapace_cache" || ! -r "$carapace_stamp" || "$(<$carapace_stamp)" != "$carapace_key" ]]; then
+  carapace _carapace > "$carapace_cache" && print -r -- "$carapace_key" > "$carapace_stamp"
 fi
 zsh-defer source "$carapace_cache"
-unset carapace_cache
+unset carapace_cache carapace_stamp carapace_key
 '''
 
 [plugins.sync]

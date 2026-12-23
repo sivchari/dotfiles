@@ -37,6 +37,13 @@
       source = ../../configs/sketchybar/sketchybarrc;
       executable = true;
     };
+    # A running SketchyBar keeps its old config after a rebuild. onChange on the
+    # recursive entry above would fire on every rebuild, so track the config's
+    # store path, which changes only with its content.
+    "sketchybar/.config-source" = {
+      text = "${../../configs/sketchybar}\n";
+      onChange = "${pkgs.sketchybar}/bin/sketchybar --reload || true";
+    };
     "borders/bordersrc" = {
       source = ../../configs/borders/bordersrc;
       executable = true;

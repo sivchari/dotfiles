@@ -34,6 +34,7 @@
     fzf
     ripgrep
     jq
+    ffmpeg-headless
     gnumake
     vhs
     hugo
